@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Studio North | Customer economics</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="data/snapshots.js"></script>
+    <script defer src="dashboard.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell masthead">
+        <a class="brand" href="#top"
+          ><span class="mark" aria-hidden="true">SN</span> Studio North</a
+        >
+        <nav aria-label="Sections">
+          <a href="#overview">Overview</a><a href="#retention">Retention</a
+          ><a href="#economics">Economics</a
+          ><a href="#reconciliation">Report check</a>
+        </nav>
+      </div>
+    </header>
+    <main id="top" class="shell">
+      <section class="headline" id="overview">
+        <p class="eyebrow">MANAGEMENT DASHBOARD</p>
+        <h1>Customer economics</h1>
+        <p class="subtitle">
+          Track how members renew, what they contribute, and when acquisition
+          spend pays back.
+        </p>
+      </section>
+      <section class="timeline" aria-label="Choose month-end snapshot">
+        <div class="timeline-top">
+          <div>
+            <label for="month">MONTH-END SNAPSHOT</label>
+            <div class="picker">
+              <button id="prev" aria-label="Previous month">←</button
+              ><select id="month"></select
+              ><button id="next" aria-label="Next month">→</button>
+            </div>
+          </div>
+          <p id="cutoff" aria-live="polite"></p>
+        </div>
+        <label for="scrub" class="sr-only">Month timeline</label>
+        <input id="scrub" type="range" min="0" max="23" value="23" />
+        <div class="ticks">
+          <span>Jan 2024</span><span>Jul 2024</span><span>Jan 2025</span
+          ><span>Jul 2025</span><span>Dec 2025</span>
+        </div>
+      </section>
+      <section
+        class="metrics"
+        aria-label="Monthly highlights"
+        id="metrics"
+      ></section>
+      <div class="grid">
+        <section class="panel" id="retention">
+          <div class="section-head">
+            <div>
+              <h2>Retention triangle</h2>
+              <p>Share of the original cohort retained at each payment.</p>
+            </div>
+          </div>
+          <div class="legend">
+            <span>Lower</span><i></i><span>Higher</span
+            ><span class="unseen">□ Unobserved</span>
+          </div>
+          <div
+            class="table-scroll triangle"
+            tabindex="0"
+            aria-label="Scrollable retention triangle"
+          >
+            <table id="heatmap"></table>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <h2>New member mix</h2>
+              <p id="mix-sub"></p>
+            </div>
+          </div>
+          <div class="mix-track" id="mix-track" aria-hidden="true"></div>
+          <div id="mix"></div>
+        </section>
+      </div>
+      <section class="panel wide" id="economics">
+        <div class="section-head">
+          <div>
+            <h2>Cohort economics</h2>
+            <p>
+              12-payment contribution LTV per original member, discounted at 1%
+              per month.
+            </p>
+          </div>
+          <label class="select-label" for="cohort"
+            >JOINING COHORT<select id="cohort"></select
+          ></label>
+        </div>
+        <div class="table-scroll" tabindex="0"><table id="value"></table></div>
+        <div class="chart-head">
+          <div>
+            <h3 id="curve-title"></h3>
+            <p>Undiscounted cumulative contribution per member</p>
+          </div>
+          <div class="key">
+            <span class="observed-key">Observed</span
+            ><span class="forecast-key">Forecast</span
+            ><span class="cost-key">Historical CAC</span>
+          </div>
+        </div>
+        <canvas id="curve" role="img"></canvas>
+        <details>
+          <summary>Forecast method</summary>
+          <p>
+            Each forecast uses the same segment’s renewal and contribution at
+            comparable payment ages, pooled from records available by the
+            selected month-end. For ages without a measured transition, the
+            latest measurable transition and contribution per retained member
+            are reused. January 2024 has no renewal history, so only observed
+            contribution is shown. First payment is the joining month. Payback
+            is the first undiscounted payment at which cumulative contribution
+            covers CAC.
+          </p>
+        </details>
+      </section>
+      <section class="panel wide" id="planning">
+        <div class="section-head">
+          <div>
+            <h2>Acquisition decision</h2>
+            <p id="plan-sub"></p>
+          </div>
+          <button id="jump" hidden>Go to first supporting month ↗</button>
+        </div>
+        <p id="decision-note" class="callout" aria-live="polite"></p>
+        <div class="table-scroll" tabindex="0">
+          <table id="decision"></table>
+        </div>
+        <details>
+          <summary>Decision rule and assumptions</summary>
+          <p>
+            Gradual Search / build skill expansion is supported when it has the
+            largest positive point margin, the upper end of its 95% iCAC
+            interval is below benchmark LTV, and projected recovery is within 12
+            payments. This dashboard rule pairs the latest completed wave with
+            the latest common cohort that has six observed payments across all
+            four segments. It assumes incremental buyers follow the benchmark’s
+            contribution path. The interval represents acquisition-cost
+            uncertainty.
+          </p>
+        </details>
+      </section>
+      <section class="panel wide" id="reconciliation">
+        <div class="section-head">
+          <div>
+            <h2>Verification &amp; report reconciliation</h2>
+            <p>
+              Cutoff replay and comparison with the Studio North Version B
+              executive report.
+            </p>
+          </div>
+        </div>
+        <div id="checks"></div>
+      </section>
+      <footer>Studio North · January 2024–December 2025</footer>
+    </main>
+  </body>
+</html>
